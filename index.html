@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日工作交班</title>
+<link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin>
+<style>
+  @import url("https://fontsapi.zeoseven.com/439/main/result.css");
+
+  :root {
+    --bg: #f5f3ee;
+    --paper: #ffffff;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-faint: #8a8a8a;
+    --line: #d4cfc4;
+    --accent: #2d4a3e;
+    --accent-soft: #3d6b56;
+    --warn: #b85c38;
+    --required: #c0392b;
+    --hint-bg: #fdf6e9;
+    --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Huiwen-HKHei", 'PingFang TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+    line-height: 1.6;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(45,74,62,0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(184,92,56,0.03) 0%, transparent 50%);
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    margin-bottom: 4px;
+    color: var(--ink);
+  }
+  .datetime-stamp {
+    font-family: inherit;
+    font-size: 22px;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-top: 14px;
+    font-weight: 700;
+    background: #fff;
+    display: inline-block;
+    padding: 8px 20px;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+  }
+
+  .notice {
+    background: var(--hint-bg);
+    border-left: 3px solid var(--warn);
+    padding: 12px 16px;
+    margin: 20px 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent);
+  }
+  .section-title:first-child { margin-top: 0; }
+  .section-title h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .form-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 36px 32px;
+  }
+
+  .field-group { margin-bottom: 28px; }
+  .field-group:last-of-type { margin-bottom: 0; }
+
+  .field-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+    letter-spacing: 0.03em;
+    line-height: 1.5;
+  }
+  .field-label .required { color: var(--required); font-size: 22px; }
+  .field-label .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px; height: 28px;
+    padding: 0 6px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  .field-hint {
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    padding-left: 30px;
+    line-height: 1.6;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: #fafaf7;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    transition: all 0.2s;
+  }
+  input[type="text"]:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(45,74,62,0.08);
+  }
+  textarea { resize: vertical; min-height: 120px; }
+
+  /* 選項固定兩欄(節省版面) */
+  .radio-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .radio-option { position: relative; cursor: pointer; }
+  .radio-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .radio-option .radio-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    background: #fafaf7;
+    font-size: 17px;
+    transition: all 0.15s;
+    line-height: 1.4;
+    min-height: 50px;
+  }
+  .radio-option .radio-label::before {
+    content: '';
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .radio-option:hover .radio-label {
+    border-color: var(--accent-soft);
+    background: #fff;
+  }
+  .radio-option input[type="radio"]:checked + .radio-label {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .radio-option input[type="radio"]:checked + .radio-label::before {
+    border-color: #fff;
+    background: var(--accent);
+    border-width: 5px;
+  }
+
+  .other-input { margin-top: 8px; display: none; }
+  .other-input.visible {
+    display: block;
+    animation: slideIn 0.2s ease;
+  }
+  .count-input {
+    margin-top: 8px;
+    max-width: 240px;
+    display: none;
+  }
+  .count-input.visible {
+    display: block;
+    animation: slideIn 0.2s ease;
+  }
+  .unit-input {
+    margin-top: 8px;
+    display: none;
+  }
+  .unit-input.visible {
+    display: block;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .actions {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-clear {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-clear:hover { color: var(--ink); border-color: var(--ink-soft); }
+  .btn-submit {
+    background: var(--accent);
+    color: #fff;
+    min-width: 280px;
+    padding: 24px 48px;
+    font-size: 26px;
+    letter-spacing: 0.15em;
+  }
+  .btn-submit:hover { background: var(--accent-soft); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .message {
+    margin-top: 16px;
+    padding: 12px 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .message.success {
+    background: #e8f0ec;
+    color: var(--accent);
+    border-left: 3px solid var(--accent);
+    display: block;
+  }
+  .message.error {
+    background: #fbeae5;
+    color: var(--warn);
+    border-left: 3px solid var(--warn);
+    display: block;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    line-height: 1.9;
+  }
+  .footer .org {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    margin-bottom: 12px;
+  }
+  .footer .credit {
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+  .footer .credit .label {
+    color: var(--ink-faint);
+    margin-right: 4px;
+  }
+  .footer .motto {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    color: var(--accent-soft);
+    letter-spacing: 0.3em;
+    font-weight: 600;
+  }
+
+  /* 送出成功彈窗 */
+  .success-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.6);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .success-modal.show {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .success-modal-content {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 48px 40px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: bold;
+  }
+  .success-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+    letter-spacing: 0.1em;
+  }
+  .success-name {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1.1;
+    margin-bottom: 6px;
+    letter-spacing: 0.08em;
+  }
+  .success-message {
+    font-size: 18px;
+    color: var(--ink);
+    font-weight: 500;
+    margin-bottom: 24px;
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+  }
+  .success-meta {
+    background: #fafaf7;
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.9;
+    text-align: left;
+  }
+  .success-meta .label {
+    display: inline-block;
+    min-width: 88px;
+    color: var(--ink-faint);
+  }
+  .success-close-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px 36px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .success-close-btn:hover {
+    background: var(--accent-soft);
+  }
+
+  /* ===== 平板 / 小螢幕 ===== */
+  @media (max-width: 600px) {
+    body { padding: 16px 10px 40px; }
+
+    /* 標題區 */
+    h1 { font-size: 28px; letter-spacing: 0.06em; }
+    .datetime-stamp { font-size: 16px; padding: 6px 14px; letter-spacing: 0.05em; }
+    .header { margin-bottom: 18px; padding-bottom: 16px; }
+
+    /* 公告 */
+    .notice { font-size: 13px; padding: 10px 14px; line-height: 1.65; }
+
+    /* 卡片 */
+    .form-card { padding: 20px 14px; }
+
+    /* 區塊標題 */
+    .section-title { margin: 24px 0 14px; padding-bottom: 8px; }
+    .section-title h2 { font-size: 16px; }
+
+    /* 題目 */
+    .field-group { margin-bottom: 22px; }
+    .field-label { font-size: 17px; }
+    .field-label .num { min-width: 26px; height: 26px; font-size: 13px; }
+    .field-label .required { font-size: 19px; }
+    .field-hint { font-size: 12px; padding-left: 0; margin-bottom: 10px; }
+
+    /* 選項 */
+    .radio-group { gap: 6px; }
+    .radio-option .radio-label {
+      font-size: 15px;
+      padding: 11px 10px;
+      gap: 8px;
+      min-height: 46px;
+    }
+    .radio-option .radio-label::before { width: 14px; height: 14px; }
+    .radio-option input[type="radio"]:checked + .radio-label::before { border-width: 4px; }
+
+    /* 輸入框 */
+    input[type="text"], textarea { font-size: 15px; padding: 10px 12px; }
+    textarea { min-height: 100px; }
+
+    /* 按鈕 */
+    .actions { flex-direction: column-reverse; margin-top: 28px; padding-top: 18px; }
+    .btn { width: 100%; padding: 12px 20px; }
+    .btn-submit { font-size: 22px; padding: 18px 24px; min-width: auto; letter-spacing: 0.1em; }
+
+    /* 成功彈窗 */
+    .success-modal-content { padding: 32px 22px; }
+    .success-icon { width: 56px; height: 56px; font-size: 30px; margin-bottom: 16px; }
+    .success-title { font-size: 19px; }
+    .success-message { font-size: 16px; margin-bottom: 18px; }
+    .success-meta { font-size: 13px; padding: 12px 14px; }
+    .success-meta .label { min-width: 70px; }
+    .success-close-btn { padding: 12px 28px; font-size: 14px; }
+
+    /* 頁尾 */
+    .footer { margin-top: 24px; padding-top: 18px; }
+    .footer .org { font-size: 14px; letter-spacing: 0.1em; }
+    .footer .credit { font-size: 12px; line-height: 1.7; }
+    .footer .motto { font-size: 13px; letter-spacing: 0.2em; margin-top: 12px; padding-top: 10px; }
+  }
+
+  /* ===== 手機(窄螢幕)===== */
+  @media (max-width: 380px) {
+    body { padding: 12px 8px 32px; }
+    h1 { font-size: 24px; letter-spacing: 0.04em; }
+    .datetime-stamp { font-size: 14px; padding: 5px 12px; }
+    .form-card { padding: 16px 12px; }
+    .field-label { font-size: 16px; flex-wrap: wrap; }
+    .radio-option .radio-label { font-size: 14px; padding: 10px 8px; }
+    .btn-submit { font-size: 19px; padding: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <h1>藥庫每日工作交班</h1>
+    <div class="datetime-stamp" id="datetimeStamp">載入中...</div>
+  </header>
+
+  <div class="notice">
+    請同仁每日確實完成交班回報。<br>
+    自 115 年 4 月 1 日起未完成回報者,當日不列入績效計算。<br>
+    交班內容依實務需求進行滾動調整。
+  </div>
+
+  <form class="form-card" id="handoverForm">
+
+    <!-- ===== 基本資料 ===== -->
+    <div class="section-title">
+      <h2>基本資料</h2>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">01</span>交班人<span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="handoverPerson" value="許登揚" required><span class="radio-label">許登揚</span></label>
+        <label class="radio-option"><input type="radio" name="handoverPerson" value="林建志"><span class="radio-label">林建志</span></label>
+        <label class="radio-option"><input type="radio" name="handoverPerson" value="鄧鈞庭"><span class="radio-label">鄧鈞庭</span></label>
+        <label class="radio-option"><input type="radio" name="handoverPerson" value="陳合慶"><span class="radio-label">陳合慶</span></label>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">02</span>班別<span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="shift" value="第一院區 A1" required><span class="radio-label">第一院區 A1</span></label>
+        <label class="radio-option"><input type="radio" name="shift" value="第一院區 B1"><span class="radio-label">第一院區 B1</span></label>
+        <label class="radio-option"><input type="radio" name="shift" value="第二院區 B2"><span class="radio-label">第二院區 B2</span></label>
+        <label class="radio-option"><input type="radio" name="shift" value="E1 半天"><span class="radio-label">E1 半天</span></label>
+        <label class="radio-option"><input type="radio" name="shift" value="支援"><span class="radio-label">支援</span></label>
+      </div>
+    </div>
+
+
+    <!-- ===== 工作回報 ===== -->
+    <div class="section-title">
+      <h2>工作回報</h2>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">03</span>工具使用狀態 — 電動車<span class="required">*</span></label>
+      <div class="radio-group" data-other-target="ev_use">
+        <label class="radio-option"><input type="radio" name="ev_use" value="電動車1" required><span class="radio-label">電動車 1</span></label>
+        <label class="radio-option"><input type="radio" name="ev_use" value="電動車2"><span class="radio-label">電動車 2</span></label>
+        <label class="radio-option"><input type="radio" name="ev_use" value="日光電動車"><span class="radio-label">日光電動車</span></label>
+        <label class="radio-option"><input type="radio" name="ev_use" value="未使用"><span class="radio-label">未使用</span></label>
+        <label class="radio-option"><input type="radio" name="ev_use" value="__other__"><span class="radio-label">其他:</span></label>
+      </div>
+      <input type="text" class="other-input" name="ev_use_other" placeholder="請輸入其他狀況">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">04</span>電動車電力狀況<span class="required">*</span></label>
+      <div class="radio-group" data-other-target="ev_power">
+        <label class="radio-option"><input type="radio" name="ev_power" value="已充電-電動車1" required><span class="radio-label">已充電-電動車 1</span></label>
+        <label class="radio-option"><input type="radio" name="ev_power" value="已充電-電動車2"><span class="radio-label">已充電-電動車 2</span></label>
+        <label class="radio-option"><input type="radio" name="ev_power" value="已充電-日光"><span class="radio-label">已充電-日光</span></label>
+        <label class="radio-option"><input type="radio" name="ev_power" value="故障"><span class="radio-label">故障</span></label>
+        <label class="radio-option"><input type="radio" name="ev_power" value="未使用"><span class="radio-label">未使用</span></label>
+        <label class="radio-option"><input type="radio" name="ev_power" value="__other__"><span class="radio-label">其他:</span></label>
+      </div>
+      <input type="text" class="other-input" name="ev_power_other" placeholder="請輸入其他狀況">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">05</span>工具使用狀態 — PDA<span class="required">*</span></label>
+      <div class="radio-group" data-other-target="pda">
+        <label class="radio-option"><input type="radio" name="pda" value="功能正常" required><span class="radio-label">功能正常</span></label>
+        <label class="radio-option"><input type="radio" name="pda" value="故障"><span class="radio-label">故障</span></label>
+        <label class="radio-option"><input type="radio" name="pda" value="__other__"><span class="radio-label">其他:</span></label>
+      </div>
+      <input type="text" class="other-input" name="pda_other" placeholder="請輸入其他狀況">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">06</span>今日排程撥補<span class="required">*</span></label>
+      <div class="radio-group" data-unit-target="dispatch">
+        <label class="radio-option"><input type="radio" name="dispatch" value="已執行撥補及送達" required><span class="radio-label">已執行撥補及送達</span></label>
+        <label class="radio-option"><input type="radio" name="dispatch" value="已執行撥補但未送達"><span class="radio-label">已執行撥補但「未」送達</span></label>
+        <label class="radio-option"><input type="radio" name="dispatch" value="皆未完成撥補及送達"><span class="radio-label">皆「未」完成撥補&amp;送達</span></label>
+      </div>
+      <input type="text" class="unit-input" name="dispatch_unit" placeholder="請輸入單位(如仁愛輕安)">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">07</span>今日驗收作業<span class="required">*</span></label>
+      <div class="field-hint">
+        請選擇狀態,並填寫件數
+      </div>
+      <div class="radio-group" data-count-target="receive">
+        <label class="radio-option"><input type="radio" name="receive" value="已完成" required><span class="radio-label">已完成</span></label>
+        <label class="radio-option"><input type="radio" name="receive" value="未完成"><span class="radio-label">未完成</span></label>
+      </div>
+      <input type="text" inputmode="numeric" class="count-input" name="receive_count" placeholder="請輸入件數">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">08</span>今日上架作業<span class="required">*</span></label>
+      <div class="radio-group">
+        <label class="radio-option"><input type="radio" name="shelving" value="已完成" required><span class="radio-label">已完成</span></label>
+        <label class="radio-option"><input type="radio" name="shelving" value="已驗收,尚未完成上架"><span class="radio-label">已驗收,尚未完成上架</span></label>
+      </div>
+    </div>
+
+
+    <!-- ===== 其他交班事項 ===== -->
+    <div class="section-title">
+      <h2>其他交班事項</h2>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><span class="num">09</span>其他交班事項<span class="required">*</span></label>
+      <div class="field-hint">
+        交班事項請文字說明;整理發票請註明日期。若無事項可寫「無」。
+      </div>
+      <textarea name="notes" required placeholder="請輸入交班事項..."></textarea>
+    </div>
+
+
+    <div class="actions">
+      <button type="button" class="btn btn-clear" id="clearBtn">清除</button>
+      <button type="submit" class="btn btn-submit" id="submitBtn">送出交班</button>
+    </div>
+
+    <div class="message" id="message"></div>
+  </form>
+
+  <footer class="footer">
+    <div class="org">台中慈濟醫院藥學部</div>
+    <div class="credit"><span class="label">指導｜</span>陳綺華 部主任・李雅蓁 主任</div>
+    <div class="credit"><span class="label">製作｜</span>張紀卿 × 胡家瑜 × 許文馨</div>
+    <div class="motto">內修精誠・外合自然</div>
+  </footer>
+</div>
+
+<!-- 送出成功彈窗 -->
+<div class="success-modal" id="successModal">
+  <div class="success-modal-content">
+    <div class="success-icon">✓</div>
+    <div class="success-title">交班已送出</div>
+    <div class="success-name" id="successName">—</div>
+    <div class="success-message">已完成交班</div>
+    <div class="success-meta">
+      <div><span class="label">送出日期</span><span id="successDate">—</span></div>
+      <div><span class="label">送出時間</span><span id="successTime">—</span></div>
+    </div>
+    <button type="button" class="success-close-btn" id="successCloseBtn">確定</button>
+  </div>
+</div>
+
+<script>
+  // 顯示當下日期時間,每秒更新
+  function updateDatetime() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+    const w = weekDays[now.getDay()];
+    document.getElementById('datetimeStamp').textContent =
+      `${y}.${m}.${d} (${w})  ${hh}:${mm}:${ss}`;
+  }
+  updateDatetime();
+  setInterval(updateDatetime, 1000);
+
+  // Google Apps Script 部署網址
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzzOtMb6mpfX0NDC01EXuu1cXEKGbB6zzTmOaRqmcmtrHqdH5KvdujdpGT-1PfoiwYd/exec';
+
+  const form = document.getElementById('handoverForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const message = document.getElementById('message');
+
+  // ===== 「其他」選項 → 顯示文字框 =====
+  document.querySelectorAll('.radio-group[data-other-target]').forEach(group => {
+    const fieldName = group.dataset.otherTarget;
+    const otherInput = form.querySelector(`input[name="${fieldName}_other"]`);
+
+    group.querySelectorAll(`input[type="radio"][name="${fieldName}"]`).forEach(radio => {
+      radio.addEventListener('change', () => {
+        if (radio.value === '__other__' && radio.checked) {
+          otherInput.classList.add('visible');
+          otherInput.required = true;
+          otherInput.focus();
+        } else if (radio.checked) {
+          otherInput.classList.remove('visible');
+          otherInput.required = false;
+          otherInput.value = '';
+        }
+      });
+    });
+  });
+
+  // ===== 選了驗收狀態 → 顯示件數輸入框 =====
+  document.querySelectorAll('.radio-group[data-count-target]').forEach(group => {
+    const fieldName = group.dataset.countTarget;
+    const countInput = form.querySelector(`input[name="${fieldName}_count"]`);
+
+    group.querySelectorAll(`input[type="radio"][name="${fieldName}"]`).forEach(radio => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          countInput.classList.add('visible');
+          countInput.required = true;
+          countInput.focus();
+        }
+      });
+    });
+  });
+
+  // ===== 選了排程撥補:第一個選項不用填,後兩個要強制填單位 =====
+  document.querySelectorAll('.radio-group[data-unit-target]').forEach(group => {
+    const fieldName = group.dataset.unitTarget;
+    const unitInput = form.querySelector(`input[name="${fieldName}_unit"]`);
+    // 第一個選項的值(不需要填單位)
+    const firstOptionValue = group.querySelector('input[type="radio"]').value;
+
+    group.querySelectorAll(`input[type="radio"][name="${fieldName}"]`).forEach(radio => {
+      radio.addEventListener('change', () => {
+        if (radio.checked) {
+          if (radio.value === firstOptionValue) {
+            // 已執行撥補及送達 → 隱藏並清空
+            unitInput.classList.remove('visible');
+            unitInput.required = false;
+            unitInput.value = '';
+          } else {
+            // 後兩個 → 顯示並必填
+            unitInput.classList.add('visible');
+            unitInput.required = true;
+            unitInput.focus();
+          }
+        }
+      });
+    });
+  });
+
+  // ===== 清除按鈕 =====
+  clearBtn.addEventListener('click', () => {
+    if (confirm('確定要清除所有已填內容嗎?')) {
+      form.reset();
+      document.querySelectorAll('.other-input, .count-input, .unit-input').forEach(input => {
+        input.classList.remove('visible');
+        input.required = false;
+      });
+      message.className = 'message';
+      message.textContent = '';
+    }
+  });
+
+  // ===== 整理表單資料 =====
+  function collectData() {
+    const fd = new FormData(form);
+    const get = (name) => fd.get(name) || '';
+
+    // 「其他」選項自動合併文字
+    const merge = (mainName) => {
+      const v = get(mainName);
+      if (v === '__other__') return get(mainName + '_other');
+      return v;
+    };
+
+    // 驗收作業:狀態 + 件數
+    const receiveStatus = get('receive');
+    const receiveCount = get('receive_count');
+    const receiveText = receiveStatus
+      ? (receiveCount ? `${receiveStatus} (${receiveCount} 件)` : receiveStatus)
+      : '';
+
+    // 排程撥補:狀態 + 單位(後兩個選項才有單位)
+    const dispatchStatus = get('dispatch');
+    const dispatchUnit = get('dispatch_unit');
+    const dispatchText = dispatchStatus
+      ? (dispatchUnit ? `${dispatchStatus} - ${dispatchUnit}` : dispatchStatus)
+      : '';
+
+    return {
+      timestamp: new Date().toISOString(),
+      handoverPerson: get('handoverPerson'),
+      shift: get('shift'),
+      ev_use: merge('ev_use'),
+      ev_power: merge('ev_power'),
+      pda: merge('pda'),
+      dispatch: dispatchText,
+      receive: receiveText,
+      shelving: get('shelving'),
+      notes: get('notes'),
+      userAgent: navigator.userAgent
+    };
+  }
+
+  // ===== 送出表單 =====
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // 雙重檢查:選了驗收狀態,件數一定要填
+    const receiveSelected = form.querySelector('input[name="receive"]:checked');
+    const receiveCountValue = form.querySelector('input[name="receive_count"]').value.trim();
+    if (receiveSelected && !receiveCountValue) {
+      const countInput = form.querySelector('input[name="receive_count"]');
+      countInput.classList.add('visible');
+      countInput.required = true;
+      countInput.focus();
+      countInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      alert('請填寫驗收作業的件數');
+      return;
+    }
+
+    const data = collectData();
+
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      console.log('表單資料(尚未串接 Google Apps Script):', data);
+      showSuccessModal(data.handoverPerson);
+      form.reset();
+      document.querySelectorAll('.other-input, .count-input, .unit-input').forEach(input => {
+        input.classList.remove('visible');
+        input.required = false;
+      });
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = '送出中...';
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      showSuccessModal(data.handoverPerson);
+      form.reset();
+      document.querySelectorAll('.other-input, .count-input, .unit-input').forEach(input => {
+        input.classList.remove('visible');
+        input.required = false;
+      });
+    } catch (err) {
+      showMessage('error', '✗ 送出失敗,請稍後再試或聯繫管理員。');
+      console.error(err);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '送出交班';
+    }
+  });
+
+  function showMessage(type, text) {
+    message.className = `message ${type}`;
+    message.textContent = text;
+    setTimeout(() => {
+      message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+
+  // ===== 顯示送出成功彈窗 =====
+  const successModal = document.getElementById('successModal');
+  const successPersonText = document.getElementById('successPersonText');
+  const successDate = document.getElementById('successDate');
+  const successTime = document.getElementById('successTime');
+  const successCloseBtn = document.getElementById('successCloseBtn');
+
+  function showSuccessModal(personName) {
+    const now = new Date();
+    const y = now.getFullYear();
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+    const w = weekDays[now.getDay()];
+
+    successPersonText.textContent = `${personName || '使用者'} 已完成交班`;
+    successDate.textContent = `${y}.${mo}.${d} (${w})`;
+    successTime.textContent = `${hh}:${mm}:${ss}`;
+    successModal.classList.add('show');
+  }
+
+  successCloseBtn.addEventListener('click', () => {
+    successModal.classList.remove('show');
+  });
+
+  successModal.addEventListener('click', (e) => {
+    if (e.target === successModal) {
+      successModal.classList.remove('show');
+    }
+  });
+</script>
+</body>
+</html>
